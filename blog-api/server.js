@@ -31,7 +31,19 @@ app.get("/api/test-db", async (req, res) => {
     const [rows] = await pool.query("SELECT DATABASE() AS database_name");
     res.json(rows[0]);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Database test failed", {
+      code: error.code,
+      errno: error.errno,
+      sqlState: error.sqlState,
+      message: error.message,
+    });
+
+    res.status(500).json({
+      message: error.message || error.code || "Database connection failed",
+      code: error.code,
+      errno: error.errno,
+      sqlState: error.sqlState,
+    });
   }
 });
 
